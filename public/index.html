@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CraftList — Minecraft Server List</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Scanline overlay -->
+  <div class="scanlines"></div>
+
+  <!-- Nav -->
+  <nav id="navbar">
+    <div class="nav-inner">
+      <a class="nav-logo" href="#" onclick="navigate('home')">
+        <span class="logo-icon">⛏</span>
+        <span class="logo-text">Craft<span class="logo-accent">List</span></span>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="#" onclick="navigate('home')" class="nav-link">Server List</a>
+        <a href="#" onclick="navigate('add-server')" class="nav-link" id="addServerLink" style="display:none">Add Server</a>
+        <a href="#" onclick="navigate('my-servers')" class="nav-link" id="myServersLink" style="display:none">My Servers</a>
+      </div>
+      <div class="nav-auth" id="navAuth">
+        <button class="btn btn-outline" onclick="openModal('loginModal')">Login</button>
+        <button class="btn btn-primary" onclick="openModal('registerModal')">Register</button>
+      </div>
+      <div class="nav-user" id="navUser" style="display:none">
+        <span class="user-chip" id="userChipName"></span>
+        <button class="btn btn-sm btn-ghost" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main content area -->
+  <main id="app">
+    <!-- HOME PAGE -->
+    <div id="page-home" class="page active">
+      <div class="hero">
+        <div class="hero-pixels"></div>
+        <div class="hero-content">
+          <h1 class="hero-title">Find Your<br/><span class="hero-accent">Next Server</span></h1>
+          <p class="hero-sub">Browse thousands of Minecraft servers. Vote. Play. Survive.</p>
+          <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search servers..." autocomplete="off" oninput="filterServers()" />
+            <span class="search-icon">🔍</span>
+          </div>
+          <div class="filter-tags" id="filterTags">
+            <button class="tag-btn active" onclick="setTagFilter('')">All</button>
+            <button class="tag-btn" onclick="setTagFilter('survival')">Survival</button>
+            <button class="tag-btn" onclick="setTagFilter('skyblock')">Skyblock</button>
+            <button class="tag-btn" onclick="setTagFilter('pvp')">PvP</button>
+            <button class="tag-btn" onclick="setTagFilter('creative')">Creative</button>
+            <button class="tag-btn" onclick="setTagFilter('factions')">Factions</button>
+            <button class="tag-btn" onclick="setTagFilter('minigames')">Minigames</button>
+            <button class="tag-btn" onclick="setTagFilter('roleplay')">Roleplay</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">🏆 Top Servers</h2>
+          <span class="server-count" id="serverCountLabel">Loading...</span>
+        </div>
+        <div id="serverList" class="server-list">
+          <div class="loading-grid">
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD SERVER PAGE -->
+    <div id="page-add-server" class="page">
+      <div class="container">
+        <div class="page-header">
+          <h2 class="page-title">⊕ Add Your Server</h2>
+          <p class="page-sub">List your Minecraft server and get players voting!</p>
+        </div>
+        <div class="form-card">
+          <form id="addServerForm" onsubmit="submitAddServer(event)">
+            <div class="form-section">
+              <h3 class="form-section-title">Basic Info</h3>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Server Name *</label>
+                  <input type="text" id="f_name" placeholder="My Awesome Server" required maxlength="60" />
+                </div>
+                <div class="form-group form-group-sm">
+                  <label>Java Edition IP *</label>
+                  <input type="text" id="f_host" placeholder="play.myserver.net" required />
+                </div>
+                <div class="form-group form-group-xs">
+                  <label>Port</label>
+                  <input type="number" id="f_port" placeholder="25565" min="1" max="65535" value="25565" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Description</label>
+                <textarea id="f_desc" placeholder="Tell players what makes your server special..." rows="3" maxlength="500"></textarea>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Website</label>
+                  <input type="url" id="f_website" placeholder="https://myserver.net" />
+                </div>
+                <div class="form-group">
+                  <label>Discord</label>
+                  <input type="url" id="f_discord" placeholder="https://discord.gg/..." />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Tags (click to select)</label>
+                <div class="tag-selector" id="tagSelector">
+                  <button type="button" class="tag-pick" data-tag="survival" onclick="toggleTag('survival')">Survival</button>
+                  <button type="button" class="tag-pick" data-tag="skyblock" onclick="toggleTag('skyblock')">Skyblock</button>
+                  <button type="button" class="tag-pick" data-tag="pvp" onclick="toggleTag('pvp')">PvP</button>
+                  <button type="button" class="tag-pick" data-tag="creative" onclick="toggleTag('creative')">Creative</button>
+                  <button type="button" class="tag-pick" data-tag="factions" onclick="toggleTag('factions')">Factions</button>
+                  <button type="button" class="tag-pick" data-tag="minigames" onclick="toggleTag('minigames')">Minigames</button>
+                  <button type="button" class="tag-pick" data-tag="roleplay" onclick="toggleTag('roleplay')">Roleplay</button>
+                  <button type="button" class="tag-pick" data-tag="economy" onclick="toggleTag('economy')">Economy</button>
+                  <button type="button" class="tag-pick" data-tag="anarchy" onclick="toggleTag('anarchy')">Anarchy</button>
+                  <button type="button" class="tag-pick" data-tag="semi-vanilla" onclick="toggleTag('semi-vanilla')">Semi-Vanilla</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section votifier-section">
+              <div class="form-section-header">
+                <h3 class="form-section-title">⚡ Votifier Setup <span class="badge-opt">Optional</span></h3>
+                <p class="form-section-desc">Connect Votifier so players earn in-game rewards for voting. Supports both classic Votifier and NuVotifier.</p>
+              </div>
+              <div class="votifier-toggle">
+                <label class="toggle-switch">
+                  <input type="checkbox" id="votifierEnabled" onchange="toggleVotifierFields()" />
+                  <span class="toggle-slider"></span>
+                  <span>Enable Votifier Integration</span>
+                </label>
+              </div>
+              <div id="votifierFields" style="display:none">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Votifier Type</label>
+                    <select id="f_vtype" onchange="updateVotifierHelp()">
+                      <option value="classic">Classic Votifier</option>
+                      <option value="nuvotifier">NuVotifier v2</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Votifier Host</label>
+                    <input type="text" id="f_vhost" placeholder="Same as server IP" />
+                  </div>
+                  <div class="form-group form-group-xs">
+                    <label>Votifier Port</label>
+                    <input type="number" id="f_vport" placeholder="8192" value="8192" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label id="vkeyLabel">Public Key (RSA)</label>
+                  <textarea id="f_vkey" rows="4" placeholder="Paste your Votifier public key here (from plugins/Votifier/rsa/public.key)"></textarea>
+                  <p class="field-hint" id="vkeyHint">Find this in: plugins/Votifier/rsa/public.key on your server</p>
+                </div>
+                <div class="votifier-help" id="votifierHelp">
+                  <div class="help-box">
+                    <span class="help-icon">📋</span>
+                    <div>
+                      <strong>Classic Votifier:</strong> Install the <a href="https://www.spigotmc.org/resources/votifier.302/" target="_blank">Votifier plugin</a>. Copy the public key from <code>plugins/Votifier/rsa/public.key</code>. Default port is 8192.
+                    </div>
+                  </div>
+                </div>
+                <div class="votifier-reward-help">
+                  <div class="help-box help-box-green">
+                    <span class="help-icon">🎮</span>
+                    <div>
+                      <strong>Player Vote Link:</strong> Add this to your server MOTD or welcome message. Players visiting this link will be taken to your vote page with their username pre-filled.<br/>
+                      <code id="voteLinkPreview">http://localhost:3000/vote/[your-server-id]?player={player}</code>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-lg">
+                <span>⊕ Add Server</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- MY SERVERS PAGE -->
+    <div id="page-my-servers" class="page">
+      <div class="container">
+        <div class="page-header">
+          <h2 class="page-title">📋 My Servers</h2>
+        </div>
+        <div id="myServersList"></div>
+      </div>
+    </div>
+
+    <!-- SERVER DETAIL PAGE -->
+    <div id="page-server-detail" class="page">
+      <div class="container">
+        <div id="serverDetail"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ─── MODALS ─────────────────────────────────────────────────────────── -->
+
+  <!-- Login Modal -->
+  <div class="modal-overlay" id="loginModal" onclick="closeModalOutside(event, 'loginModal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Login</h2>
+        <button class="modal-close" onclick="closeModal('loginModal')">✕</button>
+      </div>
+      <form onsubmit="doLogin(event)">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="loginEmail" placeholder="steve@minecraft.net" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" required />
+        </div>
+        <div class="modal-error" id="loginError"></div>
+        <button type="submit" class="btn btn-primary btn-full">Login</button>
+        <p class="modal-switch">No account? <a href="#" onclick="switchModal('loginModal','registerModal')">Register here</a></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Register Modal -->
+  <div class="modal-overlay" id="registerModal" onclick="closeModalOutside(event, 'registerModal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Create Account</h2>
+        <button class="modal-close" onclick="closeModal('registerModal')">✕</button>
+      </div>
+      <form onsubmit="doRegister(event)">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="regUsername" placeholder="Steve" required minlength="3" maxlength="20" />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="regEmail" placeholder="steve@minecraft.net" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="regPassword" placeholder="Min 6 characters" required minlength="6" />
+        </div>
+        <div class="modal-error" id="registerError"></div>
+        <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+        <p class="modal-switch">Already have an account? <a href="#" onclick="switchModal('registerModal','loginModal')">Login</a></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Vote Modal -->
+  <div class="modal-overlay" id="voteModal" onclick="closeModalOutside(event, 'voteModal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="voteModalTitle">Vote for Server</h2>
+        <button class="modal-close" onclick="closeModal('voteModal')">✕</button>
+      </div>
+      <div id="voteModalContent"></div>
+    </div>
+  </div>
+
+  <!-- Edit Server Modal -->
+  <div class="modal-overlay" id="editServerModal" onclick="closeModalOutside(event, 'editServerModal')">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h2>Edit Server</h2>
+        <button class="modal-close" onclick="closeModal('editServerModal')">✕</button>
+      </div>
+      <div id="editServerContent"></div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
